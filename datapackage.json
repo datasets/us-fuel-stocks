@@ -261,7 +261,7 @@
           {
             "transform": [
               {
-                "filter": "datum.day == '2013-01-04'"
+                "filter": "datum.day == '2009-01-02'"
               },
               {
                 "calculate": "toNumber(datum.gasoline)*(1)",
@@ -279,7 +279,7 @@
               "color": "#6b7280",
               "align": "center",
               "dx": 0,
-              "dy": -22
+              "dy": -42
             },
             "encoding": {
               "x": {
@@ -333,7 +333,7 @@
               "color": "#111827",
               "align": "center",
               "dx": 0,
-              "dy": 30
+              "dy": 46
             },
             "encoding": {
               "x": {
@@ -624,7 +624,7 @@
           {
             "transform": [
               {
-                "filter": "datum.day == '2010-01-01'"
+                "filter": "datum.day == '2007-01-05'"
               },
               {
                 "calculate": "toNumber(datum.all_oil)*(1)",
@@ -642,7 +642,7 @@
               "color": "#111827",
               "align": "center",
               "dx": 0,
-              "dy": -24
+              "dy": -36
             },
             "encoding": {
               "x": {
@@ -685,7 +685,7 @@
                 "as": "v"
               },
               {
-                "calculate": "'Of which strategic reserve'",
+                "calculate": "'Strategic reserve'",
                 "as": "lab"
               }
             ],
