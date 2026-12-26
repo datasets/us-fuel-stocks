@@ -4,4 +4,4 @@
 
 Licence (https://www.eia.gov/about/copyrights_reuse.php): US government publications are in the public domain and not subject to copyright protection; the EIA asks to be credited with the date.
 
-Changes made: ten of the workbook's columns, from the first week of 1990, in million barrels instead of thousand. The propane column is the EIA's "Propane and Propylene Ending Stocks Excluding Propylene at Terminal", which starts in 2015. No figure altered. In seven weeks of 1993 and 1999 the EIA's own total differs from the sum of its two parts by up to 0.1 million barrels.
+Changes made: ten of the workbook's columns, from the first week of 1990, in million barrels instead of thousand. The propane column is the EIA's "Propane and Propylene Ending Stocks Excluding Propylene at Terminal", which starts in 2015. No figure altered. In seven weeks of 1993 and 1999 the EIA's own total differs from the sum of its two parts by up to 0.1 million barrels. For the week to 30 September 2016 both totals are 30.632 million barrels below the sum of their products, exactly the crude oil kept at the wells, which the EIA stopped counting the week after; left as published.

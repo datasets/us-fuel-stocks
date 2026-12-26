@@ -75,7 +75,7 @@
           {
             "name": "propane",
             "type": "number",
-            "description": "Propane and propylene, from 2015, million barrels."
+            "description": "Propane and propylene, without propylene at terminals, from 2015, million barrels."
           },
           {
             "name": "ethanol",

@@ -4,7 +4,7 @@ url: https://datahub.io/core/us-fuel-stocks
 image: chart.png
 alt: Line chart of US stocks of gasoline and of diesel and heating oil since 2000, million barrels. Diesel and heating oil falls to 99 in October 2026, the lowest since 2003, and is 115 in December. Gasoline is 227. Source, US Energy Information Administration.
 utm_campaign: us_fuel_stocks
-factcheck: independent agent, 26 December 2026
+factcheck: independent agent, 26 December 2026; all points fixed
 ---
 
 # Promotion pack: us-fuel-stocks
