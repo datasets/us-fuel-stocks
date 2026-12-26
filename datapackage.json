@@ -1,0 +1,842 @@
+{
+  "name": "us-fuel-stocks",
+  "title": "US Gasoline, Diesel and Jet Fuel Stocks, Weekly",
+  "description": "US stocks of diesel and heating oil fell to 99 million barrels at the end of October 2026, the lowest since May 2003. All US oil stocks were at their lowest since spring 2003 in December. Weekly stocks of every main fuel since 1990.",
+  "keywords": [
+    "US gasoline stocks",
+    "diesel inventories",
+    "distillate stocks",
+    "jet fuel stocks",
+    "oil inventories",
+    "strategic petroleum reserve",
+    "EIA weekly petroleum status"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain (US government)",
+      "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Energy Information Administration: Weekly Stocks",
+      "path": "https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "weekly",
+    "maxLagDays": 24,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "weekly": {
+          "key": "week",
+          "dateField": "week",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "weekly",
+      "path": "data/weekly.csv",
+      "title": "US stocks of gasoline, diesel, jet fuel and other oil, by week",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "week"
+        ],
+        "fields": [
+          {
+            "name": "week",
+            "type": "date",
+            "description": "Friday on which the week ended."
+          },
+          {
+            "name": "gasoline",
+            "type": "number",
+            "description": "Gasoline, with the components blended into it, million barrels."
+          },
+          {
+            "name": "diesel_and_heating_oil",
+            "type": "number",
+            "description": "Diesel and heating oil (distillate fuel oil), million barrels."
+          },
+          {
+            "name": "jet_fuel",
+            "type": "number",
+            "description": "Jet fuel, million barrels."
+          },
+          {
+            "name": "propane",
+            "type": "number",
+            "description": "Propane and propylene, from 2015, million barrels."
+          },
+          {
+            "name": "ethanol",
+            "type": "number",
+            "description": "Fuel ethanol, from June 2010, million barrels."
+          },
+          {
+            "name": "heavy_fuel_oil",
+            "type": "number",
+            "description": "Heavy fuel oil for ships and power plants (residual fuel oil), million barrels."
+          },
+          {
+            "name": "crude_oil_commercial",
+            "type": "number",
+            "description": "Crude oil held by companies, million barrels."
+          },
+          {
+            "name": "crude_oil_reserve",
+            "type": "number",
+            "description": "Crude oil in the government's Strategic Petroleum Reserve, million barrels."
+          },
+          {
+            "name": "all_oil_without_reserve",
+            "type": "number",
+            "description": "All crude oil and oil products, without the Strategic Petroleum Reserve. Includes products not listed here, million barrels."
+          },
+          {
+            "name": "all_oil",
+            "type": "number",
+            "description": "All crude oil and oil products, with the Strategic Petroleum Reserve, million barrels."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "fuels",
+      "title": "US stocks of diesel and heating oil fell to 99 million barrels in October 2026, the lowest since May 2003",
+      "description": "Million barrels, by week since 2000. By 18 December 2026 they were back at 115 million.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week) ? datum.week : toDate(datum.week + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "year(datum.d) >= 2000"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.gasoline) && datum.gasoline !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.gasoline)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.4,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Gasoline, million barrels",
+                  "format": ",.1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.diesel_and_heating_oil) && datum.diesel_and_heating_oil !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.diesel_and_heating_oil)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Diesel and heating oil, million barrels",
+                  "format": ",.1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2013-01-04'"
+              },
+              {
+                "calculate": "toNumber(datum.gasoline)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Gasoline'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 0,
+              "dy": -22
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2012-06-01'"
+              },
+              {
+                "calculate": "toNumber(datum.diesel_and_heating_oil)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Diesel and heating oil'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "center",
+              "dx": 0,
+              "dy": 30
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.diesel_and_heating_oil)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,',.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.gasoline)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,',.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "all-oil",
+      "title": "In December 2026 the US had less oil in stock than at any time since spring 2003",
+      "description": "Crude oil and all fuels, million barrels, by week since 2000. Three quarters of the fall over the past year came from the strategic reserve.",
+      "resources": [
+        "weekly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.week) ? datum.week : toDate(datum.week + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "year(datum.d) >= 2000"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.crude_oil_reserve) && datum.crude_oil_reserve !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.crude_oil_reserve)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.6,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Strategic reserve, million barrels",
+                  "format": ",.1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.all_oil) && datum.all_oil !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.all_oil)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Week ending",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "All oil and fuel, million barrels",
+                  "format": ",.1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2010-01-01'"
+              },
+              {
+                "calculate": "toNumber(datum.all_oil)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'All oil and fuel'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "center",
+              "dx": 0,
+              "dy": -24
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2010-01-01'"
+              },
+              {
+                "calculate": "toNumber(datum.crude_oil_reserve)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Of which strategic reserve'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 6,
+              "dy": 24
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.all_oil)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,',.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.crude_oil_reserve)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,',.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
