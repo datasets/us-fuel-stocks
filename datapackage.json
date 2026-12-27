@@ -158,8 +158,9 @@
             ],
             "mark": {
               "type": "line",
-              "strokeWidth": 1.4,
-              "color": "#8b929d"
+              "strokeWidth": 1,
+              "color": "#8b929d",
+              "strokeJoin": "round"
             },
             "encoding": {
               "x": {
@@ -214,8 +215,9 @@
             ],
             "mark": {
               "type": "line",
-              "strokeWidth": 1.8,
-              "color": "#111827"
+              "strokeWidth": 1.2,
+              "color": "#111827",
+              "strokeJoin": "round"
             },
             "encoding": {
               "x": {
@@ -315,7 +317,7 @@
           {
             "transform": [
               {
-                "filter": "datum.day == '2012-06-01'"
+                "filter": "datum.day == '2008-06-06'"
               },
               {
                 "calculate": "toNumber(datum.diesel_and_heating_oil)*(1)",
@@ -440,6 +442,104 @@
               "color": "#6b7280",
               "align": "left",
               "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-10-30'"
+              },
+              {
+                "calculate": "toNumber(datum.diesel_and_heating_oil)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 40,
+              "opacity": 1,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Million barrels",
+                  "tickCount": 6,
+                  "format": ",d"
+                },
+                "scale": {
+                  "domainMin": 0,
+                  "zero": true,
+                  "nice": true
+                }
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-10-30'"
+              },
+              {
+                "calculate": "toNumber(datum.diesel_and_heating_oil)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'October 2026: 99'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": 8,
+              "dy": 24
             },
             "encoding": {
               "x": {
